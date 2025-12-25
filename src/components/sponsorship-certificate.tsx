@@ -59,7 +59,7 @@ export function SponsorshipCertificate() {
             <span className="font-bold text-foreground">{sponsorshipTitle()}</span>,
             assurant un soutien de{' '}
             <span className="font-bold text-foreground">
-                {new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(parseFloat(amount))}
+                {new Intl.NumberFormat('fr-SN', { style: 'currency', currency: 'XOF', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(parseFloat(amount))}
             </span>
             {frequency === 'mensuel' ? ' par mois' : ''}.
           </p>

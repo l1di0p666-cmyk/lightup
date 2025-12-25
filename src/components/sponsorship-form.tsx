@@ -18,8 +18,9 @@ import {
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent } from '@/components/ui/card';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { ArrowRight, Loader2, Minus, Plus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { Input } from './ui/input';
 
 const FormSchema = z.object({
   level: z.enum(['100', '50', '25'], {
@@ -28,6 +29,7 @@ const FormSchema = z.object({
   frequency: z.enum(['annuel', 'mensuel'], {
     required_error: 'Vous devez sélectionner une fréquence.',
   }),
+  childCount: z.coerce.number().min(1, 'Vous devez parrainer au moins un enfant.'),
 });
 
 type SponsorshipFormProps = {
@@ -44,21 +46,22 @@ export function SponsorshipForm({ baseAnnualFee }: SponsorshipFormProps) {
     defaultValues: {
       level: '50',
       frequency: 'annuel',
+      childCount: 1,
     },
   });
 
-  const { level, frequency } = form.watch();
+  const { level, frequency, childCount } = form.watch();
 
   const calculatedAmount = useMemo(() => {
     const percentage = Number(level) / 100;
     const annualAmount = baseAnnualFee * percentage;
-    return frequency === 'annuel' ? annualAmount : annualAmount / 12;
-  }, [level, frequency, baseAnnualFee]);
+    const totalAmount = (frequency === 'annuel' ? annualAmount : annualAmount / 12) * childCount;
+    return totalAmount;
+  }, [level, frequency, baseAnnualFee, childCount]);
 
   async function onSubmit(data: z.infer<typeof FormSchema>) {
     setIsSubmitting(true);
     
-    // Simulate API call and payment processing
     await new Promise(resolve => setTimeout(resolve, 1500));
     
     console.log('Sponsorship data:', { ...data, amount: calculatedAmount });
@@ -68,11 +71,10 @@ export function SponsorshipForm({ baseAnnualFee }: SponsorshipFormProps) {
       description: 'Votre parrainage a été validé avec succès.',
     });
     
-    // Redirect to thank you page with sponsorship details
     const params = new URLSearchParams({
         level: data.level,
         frequency: data.frequency,
-        amount: calculatedAmount.toFixed(2),
+        amount: calculatedAmount.toFixed(0),
     });
     router.push(`/thank-you?${params.toString()}`);
   }
@@ -87,6 +89,46 @@ export function SponsorshipForm({ baseAnnualFee }: SponsorshipFormProps) {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <FormField
+          control={form.control}
+          name="childCount"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="font-bold text-base">Nombre de filleul(s)</FormLabel>
+              <FormControl>
+                <div className="flex items-center gap-4">
+                   <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    className="h-10 w-10"
+                    onClick={() => field.onChange(Math.max(1, field.value - 1))}
+                    disabled={field.value <= 1}
+                  >
+                    <Minus className="h-4 w-4" />
+                  </Button>
+                  <Input
+                    {...field}
+                    type="number"
+                    min="1"
+                    className="w-20 text-center"
+                    onChange={e => field.onChange(Math.max(1, parseInt(e.target.value, 10) || 1))}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    className="h-10 w-10"
+                    onClick={() => field.onChange(field.value + 1)}
+                  >
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                </div>
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+         <FormField
           control={form.control}
           name="frequency"
           render={({ field }) => (
@@ -146,7 +188,7 @@ export function SponsorshipForm({ baseAnnualFee }: SponsorshipFormProps) {
             <CardContent className="p-6">
                 <p className="text-sm font-medium text-muted-foreground">VOTRE CONTRIBUTION</p>
                 <p className="text-4xl font-bold text-primary mt-2">
-                    {new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(calculatedAmount)}
+                    {new Intl.NumberFormat('fr-SN', { style: 'currency', currency: 'XOF', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(calculatedAmount)}
                 </p>
                 <p className="text-sm text-muted-foreground">par {frequency === 'annuel' ? 'an' : 'mois'}</p>
             </CardContent>

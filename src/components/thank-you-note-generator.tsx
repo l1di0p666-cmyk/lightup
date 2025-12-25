@@ -35,7 +35,7 @@ export function ThankYouNoteGenerator() {
     defaultValues: {
       sponsorName: 'M. Dupont',
       childName: 'Aïssatou',
-      donationAmount: 50,
+      donationAmount: 30000,
       updateDetails: 'Aïssatou a montré de grands progrès en mathématiques ce trimestre.',
     },
   });
@@ -92,9 +92,9 @@ export function ThankYouNoteGenerator() {
             name="donationAmount"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Montant du don (€)</FormLabel>
+                <FormLabel>Montant du don (XOF)</FormLabel>
                 <FormControl>
-                  <Input type="number" placeholder="50" {...field} />
+                  <Input type="number" placeholder="30000" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
