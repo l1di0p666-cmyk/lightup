@@ -56,7 +56,8 @@ export function SponsorshipForm({ baseAnnualFee }: SponsorshipFormProps) {
     const percentage = Number(level) / 100;
     const annualAmount = baseAnnualFee * percentage;
     const totalAmount = (frequency === 'annuel' ? annualAmount : annualAmount / 12) * childCount;
-    return totalAmount;
+    // The currency is XOF which doesn't use decimals, so we can convert it to a whole number.
+    return Math.round(totalAmount);
   }, [level, frequency, baseAnnualFee, childCount]);
 
   async function onSubmit(data: z.infer<typeof FormSchema>) {
@@ -95,12 +96,12 @@ export function SponsorshipForm({ baseAnnualFee }: SponsorshipFormProps) {
             <FormItem>
               <FormLabel className="font-bold text-base">Nombre de filleul(s)</FormLabel>
               <FormControl>
-                <div className="flex items-center gap-4">
-                   <Button
+                <div className="relative flex items-center">
+                  <Button
                     type="button"
                     variant="outline"
                     size="icon"
-                    className="h-10 w-10"
+                    className="absolute left-1 top-1/2 -translate-y-1/2 h-8 w-8"
                     onClick={() => field.onChange(Math.max(1, field.value - 1))}
                     disabled={field.value <= 1}
                   >
@@ -110,14 +111,14 @@ export function SponsorshipForm({ baseAnnualFee }: SponsorshipFormProps) {
                     {...field}
                     type="number"
                     min="1"
-                    className="w-20 text-center"
+                    className="w-full text-center px-12"
                     onChange={e => field.onChange(Math.max(1, parseInt(e.target.value, 10) || 1))}
                   />
                   <Button
                     type="button"
                     variant="outline"
                     size="icon"
-                    className="h-10 w-10"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8"
                     onClick={() => field.onChange(field.value + 1)}
                   >
                     <Plus className="h-4 w-4" />
